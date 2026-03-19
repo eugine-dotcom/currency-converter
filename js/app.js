@@ -2,7 +2,7 @@
 //  Currency Converter – Main Application
 // ──────────────────────────────────────────
 
-import { getCurrencies, getLatestRates, convert, getYesterdayRates } from './api.js';
+import { getCurrencies, getLatestRates, convert, getYesterdayRates, getRatesForDate } from './api.js';
 import { renderChart, updateChartTheme } from './chart.js';
 
 // ── 주요 통화 목록 (비교 탭 칩 기본 선택)
@@ -182,6 +182,20 @@ async function doConvert() {
 function setupCompareTab() {
   document.getElementById('compareAmount').addEventListener('input', renderComparisons);
   document.getElementById('compareBase').addEventListener('change', renderComparisons);
+
+  // 날짜 기본값: 오늘
+  const dateInput = document.getElementById('compareDate');
+  const today = new Date().toISOString().split('T')[0];
+  dateInput.value = today;
+  dateInput.max = today;
+  dateInput.addEventListener('change', renderComparisons);
+
+  document.getElementById('compareDateToday').addEventListener('click', () => {
+    const t = new Date().toISOString().split('T')[0];
+    dateInput.value = t;
+    renderComparisons();
+  });
+
   buildCurrencyChips();
 }
 
@@ -210,6 +224,7 @@ function buildCurrencyChips() {
 async function renderComparisons() {
   const base = document.getElementById('compareBase').value;
   const amount = parseFloat(document.getElementById('compareAmount').value) || 1;
+  const selectedDate = document.getElementById('compareDate').value;
   const targets = [...selectedCompare].filter((c) => c !== base);
   const tbody = document.getElementById('compareTableBody');
 
@@ -220,20 +235,25 @@ async function renderComparisons() {
 
   tbody.innerHTML = '<tr><td colspan="4" class="loading-row">로딩 중...</td></tr>';
 
+  // 전일 날짜 계산
+  const prevDate = new Date(selectedDate);
+  prevDate.setDate(prevDate.getDate() - 1);
+  const prevDateStr = prevDate.toISOString().split('T')[0];
+
   try {
-    const [today, yesterday] = await Promise.all([
-      getLatestRates(base, targets),
-      getYesterdayRates(base, targets),
+    const [selected, previous] = await Promise.all([
+      getRatesForDate(base, targets, selectedDate),
+      getRatesForDate(base, targets, prevDateStr),
     ]);
 
     tbody.innerHTML = targets.map((code) => {
-      const rate = today.rates[code];
+      const rate = selected.rates[code];
       const converted = (amount * rate).toFixed(4);
       const name = currencies[code] || code;
 
       let changeHtml = '<span class="change-neutral">–</span>';
-      if (yesterday && yesterday.rates && yesterday.rates[code]) {
-        const prev = yesterday.rates[code];
+      if (previous && previous.rates && previous.rates[code]) {
+        const prev = previous.rates[code];
         const pct = ((rate - prev) / prev) * 100;
         const sign = pct >= 0 ? '+' : '';
         const cls = pct > 0 ? 'change-positive' : pct < 0 ? 'change-negative' : 'change-neutral';

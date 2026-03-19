@@ -83,6 +83,13 @@
             <label for="compareBase">기준 통화</label>
             <select id="compareBase" class="currency-select"></select>
           </div>
+          <div class="input-group">
+            <label for="compareDate">날짜</label>
+            <div class="date-input-wrapper">
+              <input type="date" id="compareDate" class="date-input" />
+              <button id="compareDateToday" class="today-btn">오늘</button>
+            </div>
+          </div>
         </div>
 
         <div class="compare-currency-selector">
@@ -97,7 +104,7 @@
                 <th>통화</th>
                 <th>환율</th>
                 <th>변환 금액</th>
-                <th>변동률 (24h)</th>
+                <th>전일 대비</th>
               </tr>
             </thead>
             <tbody id="compareTableBody">

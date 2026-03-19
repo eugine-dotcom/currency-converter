@@ -77,6 +77,21 @@ export async function getHistory(from, to, days) {
 }
 
 /**
+ * 특정 날짜 환율 조회
+ * @param {string} base - 기준 통화
+ * @param {string[]} targets - 대상 통화 배열
+ * @param {string} date - 'YYYY-MM-DD' 형식
+ * @returns {Promise<{ base, date, rates: Record<string, number> }>}
+ */
+export async function getRatesForDate(base, targets = [], date) {
+  const today = new Date().toISOString().split('T')[0];
+  const endpoint = date === today ? 'latest' : date;
+  let url = `${BASE_URL}/${endpoint}?base=${base}`;
+  if (targets.length > 0) url += `&to=${targets.join(',')}`;
+  return fetchJSON(url);
+}
+
+/**
  * 어제 환율 조회 (변동률 계산용)
  * @param {string} base
  * @param {string[]} targets
