@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Currency Converter</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">💱</span>
+        <span class="logo-text">Currency Converter</span>
+      </div>
+      <button class="theme-toggle" id="themeToggle" aria-label="테마 전환">
+        <span class="theme-icon">🌙</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Tab Navigation -->
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="converter">🔄 변환</button>
+      <button class="tab-btn" data-tab="compare">📊 비교</button>
+      <button class="tab-btn" data-tab="chart">📈 차트</button>
+      <button class="tab-btn" data-tab="favorites">⭐ 즐겨찾기</button>
+    </nav>
+
+    <!-- ── TAB 1: 기본 변환 ── -->
+    <section class="tab-panel active" id="tab-converter">
+      <div class="card converter-card">
+        <h2 class="card-title">환율 변환</h2>
+
+        <div class="converter-row">
+          <div class="input-group">
+            <label for="fromAmount">금액</label>
+            <input type="number" id="fromAmount" class="amount-input" value="1" min="0" step="any" />
+          </div>
+          <div class="input-group">
+            <label for="fromCurrency">출발 통화</label>
+            <select id="fromCurrency" class="currency-select"></select>
+          </div>
+        </div>
+
+        <div class="swap-row">
+          <button class="swap-btn" id="swapBtn" aria-label="통화 전환">⇄</button>
+          <span class="rate-display" id="rateDisplay">환율 로딩 중...</span>
+        </div>
+
+        <div class="converter-row">
+          <div class="input-group">
+            <label for="toAmount">변환 금액</label>
+            <input type="number" id="toAmount" class="amount-input" readonly />
+          </div>
+          <div class="input-group">
+            <label for="toCurrency">도착 통화</label>
+            <select id="toCurrency" class="currency-select"></select>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-primary" id="addFavoriteBtn">⭐ 즐겨찾기 추가</button>
+          <button class="btn btn-secondary" id="showChartBtn">📈 차트 보기</button>
+        </div>
+
+        <div class="last-updated" id="lastUpdated"></div>
+      </div>
+    </section>
+
+    <!-- ── TAB 2: 다중 통화 비교 ── -->
+    <section class="tab-panel" id="tab-compare">
+      <div class="card">
+        <h2 class="card-title">다중 통화 비교</h2>
+        <div class="compare-controls">
+          <div class="input-group">
+            <label for="compareAmount">기준 금액</label>
+            <input type="number" id="compareAmount" class="amount-input" value="1" min="0" step="any" />
+          </div>
+          <div class="input-group">
+            <label for="compareBase">기준 통화</label>
+            <select id="compareBase" class="currency-select"></select>
+          </div>
+        </div>
+
+        <div class="compare-currency-selector">
+          <label>비교할 통화 선택:</label>
+          <div class="currency-chips" id="currencyChips"></div>
+        </div>
+
+        <div class="compare-table-wrapper">
+          <table class="compare-table" id="compareTable">
+            <thead>
+              <tr>
+                <th>통화</th>
+                <th>환율</th>
+                <th>변환 금액</th>
+                <th>변동률 (24h)</th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody">
+              <tr><td colspan="4" class="loading-row">데이터 로딩 중...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TAB 3: 히스토리 차트 ── -->
+    <section class="tab-panel" id="tab-chart">
+      <div class="card">
+        <h2 class="card-title">환율 변동 차트</h2>
+        <div class="chart-controls">
+          <div class="input-group">
+            <label for="chartBase">기준 통화</label>
+            <select id="chartBase" class="currency-select"></select>
+          </div>
+          <div class="input-group">
+            <label for="chartTarget">대상 통화</label>
+            <select id="chartTarget" class="currency-select"></select>
+          </div>
+          <div class="period-btns">
+            <button class="period-btn active" data-days="7">7일</button>
+            <button class="period-btn" data-days="30">30일</button>
+            <button class="period-btn" data-days="90">90일</button>
+          </div>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="rateChart"></canvas>
+          <div class="chart-loading" id="chartLoading">차트 로딩 중...</div>
+        </div>
+        <div class="chart-stats" id="chartStats"></div>
+      </div>
+    </section>
+
+    <!-- ── TAB 4: 즐겨찾기 ── -->
+    <section class="tab-panel" id="tab-favorites">
+      <div class="card">
+        <h2 class="card-title">즐겨찾기</h2>
+        <p class="favorites-hint">변환 탭에서 ⭐ 버튼을 눌러 자주 쓰는 통화 쌍을 저장하세요.</p>
+        <div class="favorites-list" id="favoritesList">
+          <div class="empty-state">저장된 즐겨찾기가 없습니다.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>환율 데이터 제공: <a href="https://www.frankfurter.app" target="_blank" rel="noopener">Frankfurter API</a></p>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
